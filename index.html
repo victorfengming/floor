@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b1b">
+  <title>铺木 · 地板排版预览</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="铺木首页"><span class="brand-mark">▧</span><span>铺木 <small>LAYOUT STUDIO</small></span></a>
+      <div class="top-note"><span class="live-dot"></span> 纯浏览器计算 · 无需上传图纸</div>
+      <button class="ghost top-export" id="exportBtn" type="button">↓ 导出铺装图</button>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar" id="settings">
+        <div class="intro"><div class="eyebrow">FLOOR PLANNER / 01</div><h1>让每一块板<br><em>先找到位置。</em></h1><p>画出房间，设置地板尺寸，即刻预览铺装效果。</p></div>
+
+        <section class="control-section">
+          <div class="section-heading"><span class="step">01</span><h2>房间轮廓</h2></div>
+          <p class="hint">选择模板开始，或在画布上逐点点击，最后点击“完成绘制”。画错可撤销。</p>
+          <div class="segmented templates" role="group" aria-label="房间模板">
+            <button type="button" class="active" data-template="rectangle">▭ 矩形</button>
+            <button type="button" data-template="lshape">⌞ L 型</button>
+            <button type="button" data-template="custom">✎ 自由画</button>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <div class="section-heading"><span class="step">02</span><h2>地板规格</h2></div>
+          <div class="field-row"><label>地板长度 <span>mm</span><input id="lengthInput" type="number" min="300" max="3000" step="10" value="1200"></label><label>地板宽度 <span>mm</span><input id="widthInput" type="number" min="80" max="1000" step="10" value="180"></label></div>
+          <p class="field-note">可直接修改数值；图纸网格每格 500 mm。</p>
+        </section>
+
+        <section class="control-section last-section">
+          <div class="section-heading"><span class="step">03</span><h2>铺装方式</h2></div>
+          <div class="label-row">拼接方式</div>
+          <div class="segmented" role="group" aria-label="拼接方式"><button type="button" data-pattern="straight">对齐铺</button><button type="button" class="active" data-pattern="half">1/2 错缝</button><button type="button" data-pattern="third">1/3 错缝</button></div>
+          <div class="label-row direction-label">铺设方向</div>
+          <div class="segmented" role="group" aria-label="铺设方向"><button type="button" class="active" data-direction="horizontal">→ 横向</button><button type="button" data-direction="vertical">↓ 纵向</button></div>
+        </section>
+        <div class="sidebar-footer">预览仅用于方案沟通，不包含伸缩缝、锁扣方向及锯缝；施工前请现场复尺。</div>
+      </aside>
+
+      <section class="preview" id="preview" aria-label="房间铺装预览">
+        <div class="preview-header"><div><div class="eyebrow">LIVE PREVIEW</div><h2>铺装预览 <span id="roomName">矩形房间</span></h2></div><span class="badge"><i></i> 实时更新</span></div>
+        <div class="canvas-frame">
+          <div class="canvas-toolbar"><span class="canvas-mode"><span class="toolbar-icon">⌖</span><span id="modeLabel">拖动墙角编辑轮廓</span><span class="canvas-unit"> · 单位 mm</span></span><div class="canvas-actions"><div class="zoom-controls" role="group" aria-label="画布缩放"><button type="button" id="zoomOutBtn" aria-label="缩小画布">−</button><span id="zoomValue">100%</span><button type="button" id="zoomInBtn" aria-label="放大画布">＋</button></div><button id="undoBtn" type="button" class="text-btn" disabled>撤销</button><button id="finishBtn" type="button" class="small-btn" disabled>完成绘制</button></div></div>
+          <div class="canvas-viewport" id="canvasViewport"><svg id="plan" viewBox="0 0 8000 6000" role="img" aria-label="房间轮廓和地板铺装示意图" xmlns="http://www.w3.org/2000/svg"></svg></div>
+          <div class="canvas-caption"><span><i class="legend-plank"></i> 完整板位</span><span><i class="legend-cut"></i> 边缘裁切板位</span><span class="scale"><span class="scale-line"></span> 1 m</span></div>
+        </div>
+        <div id="message" class="message" role="status" aria-live="polite"></div>
+        <div class="stats"><div class="stat"><span>房间面积</span><strong id="areaStat">—</strong><small>m² · 轮廓计算</small></div><div class="stat"><span>图中板位</span><strong id="panelStat">—</strong><small>块 · 非采购量</small></div><div class="stat"><span>边缘裁切板位</span><strong id="cutStat">—</strong><small>块 · 示意统计</small></div></div>
+        <p class="preview-note">提示：板位数量是图上与房间相交的板块个数，<strong>不等于实际购买块数</strong>；余料复用与逐块切割清单暂未实现。</p>
+      </section>
+    </main>
+    <nav class="mobile-nav" aria-label="手机快捷操作"><a href="#preview">▧ <span>查看图纸</span></a><a href="#settings">☷ <span>设置参数</span></a><button type="button" id="mobileExportBtn">↓ <span>导出图片</span></button></nav>
+  </div>
+</body>
+</html>
