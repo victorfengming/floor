@@ -1,4 +1,4 @@
-import { WORLD, makeLayout, polygonArea, rectangleFromMeters, resizeRectangleCorner, validateRoom } from './geometry.js';
+import { WORLD, makeLayout, polygonArea, rectangleFromMeters, resizeRectangleCorner, validateRoom } from './geometry.js?v=20261129-rect';
 
 const svg = document.querySelector('#plan');
 const message = document.querySelector('#message');
