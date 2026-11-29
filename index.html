@@ -22,12 +22,14 @@
 
         <section class="control-section">
           <div class="section-heading"><span class="step">01</span><h2>房间轮廓</h2></div>
-          <p class="hint">选择模板开始，或在画布上逐点点击，最后点击“完成绘制”。画错可撤销。</p>
+          <p class="hint">矩形可直接输入长宽；也可选择其他模板，或在画布逐点绘制自由轮廓。</p>
           <div class="segmented templates" role="group" aria-label="房间模板">
             <button type="button" class="active" data-template="rectangle">▭ 矩形</button>
             <button type="button" data-template="lshape">⌞ L 型</button>
             <button type="button" data-template="custom">✎ 自由画</button>
           </div>
+          <div class="field-row rectangle-fields" id="rectangleFields"><label>房间长度 <span>米</span><input id="roomLengthInput" type="number" inputmode="decimal" min="0.4" max="7.8" step="0.01" value="4.4"></label><label>房间宽度 <span>米</span><input id="roomWidthInput" type="number" inputmode="decimal" min="0.4" max="5.8" step="0.01" value="3.2"></label></div>
+          <p class="field-note" id="rectangleNote">输入长宽后自动绘制矩形；拖动图上角点也会同步更新。</p>
         </section>
 
         <section class="control-section">

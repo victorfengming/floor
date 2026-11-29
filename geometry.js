@@ -1,5 +1,44 @@
 export const WORLD = { width: 8000, height: 6000 };
 
+const ROOM_MARGIN = 100;
+const MIN_RECT_SIDE = 400;
+
+export function rectangleFromMeters(lengthM, widthM) {
+  const length = Math.round(Number(lengthM) * 1000);
+  const width = Math.round(Number(widthM) * 1000);
+  if (!Number.isFinite(length) || !Number.isFinite(width) ||
+      length < MIN_RECT_SIDE || length > WORLD.width - 2 * ROOM_MARGIN ||
+      width < MIN_RECT_SIDE || width > WORLD.height - 2 * ROOM_MARGIN) {
+    throw new Error('矩形长须在 0.4–7.8 米、宽须在 0.4–5.8 米之间。');
+  }
+  const x = Math.round((WORLD.width - length) / 2);
+  const y = Math.round((WORLD.height - width) / 2);
+  return [
+    { x, y }, { x: x + length, y },
+    { x: x + length, y: y + width }, { x, y: y + width }
+  ];
+}
+
+export function resizeRectangleCorner(points, cornerIndex, position) {
+  if (points.length !== 4 || !Number.isInteger(cornerIndex) || cornerIndex < 0 || cornerIndex > 3) {
+    throw new Error('无法调整无效矩形。');
+  }
+  const opposite = points[(cornerIndex + 2) % 4];
+  const xSign = cornerIndex === 0 || cornerIndex === 3 ? -1 : 1;
+  const ySign = cornerIndex === 0 || cornerIndex === 1 ? -1 : 1;
+  const clamp = (value, fixed, sign, max) => sign < 0
+    ? Math.min(fixed - MIN_RECT_SIDE, Math.max(ROOM_MARGIN, value))
+    : Math.max(fixed + MIN_RECT_SIDE, Math.min(max - ROOM_MARGIN, value));
+  const x = clamp(position.x, opposite.x, xSign, WORLD.width);
+  const y = clamp(position.y, opposite.y, ySign, WORLD.height);
+  const left = Math.min(x, opposite.x), right = Math.max(x, opposite.x);
+  const top = Math.min(y, opposite.y), bottom = Math.max(y, opposite.y);
+  return [
+    { x: left, y: top }, { x: right, y: top },
+    { x: right, y: bottom }, { x: left, y: bottom }
+  ];
+}
+
 export function polygonArea(points) {
   if (points.length < 3) return 0;
   return Math.abs(points.reduce((sum, p, i) => {

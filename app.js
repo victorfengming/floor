@@ -1,4 +1,4 @@
-import { WORLD, makeLayout, polygonArea, validateRoom } from './geometry.js';
+import { WORLD, makeLayout, polygonArea, rectangleFromMeters, resizeRectangleCorner, validateRoom } from './geometry.js';
 
 const svg = document.querySelector('#plan');
 const message = document.querySelector('#message');
@@ -6,18 +6,11 @@ const viewport = document.querySelector('#canvasViewport');
 const zoomLevels = [1, 1.5, 2, 3];
 let zoomIndex = 0;
 const state = {
-  points: [
-    { x: 1100, y: 1100 }, { x: 5500, y: 1100 },
-    { x: 5500, y: 4300 }, { x: 1100, y: 4300 }
-  ],
-  template: 'rectangle', drawing: false, dragging: -1,
+  points: rectangleFromMeters(4.4, 3.2),
+  template: 'rectangle', rectangleError: null, drawing: false, dragging: -1,
   pattern: 'half', direction: 'horizontal'
 };
 const templates = {
-  rectangle: [
-    { x: 1100, y: 1100 }, { x: 5500, y: 1100 },
-    { x: 5500, y: 4300 }, { x: 1100, y: 4300 }
-  ],
   lshape: [
     { x: 1100, y: 1100 }, { x: 5700, y: 1100 },
     { x: 5700, y: 2700 }, { x: 3800, y: 2700 },
@@ -65,6 +58,9 @@ function setZoom(index) {
 }
 
 function updateControls() {
+  const rectangle = state.template === 'rectangle';
+  $('#rectangleFields').hidden = !rectangle;
+  $('#rectangleNote').hidden = !rectangle;
   $('#finishBtn').disabled = !state.drawing || state.points.length < 3;
   $('#undoBtn').disabled = !state.drawing || state.points.length === 0;
   $('#modeLabel').textContent = state.drawing ? '点击画布添加墙角' : '拖动墙角编辑轮廓';
@@ -77,7 +73,7 @@ function render() {
   const points = state.points;
   const polygon = path(points);
   const isFinished = !state.drawing && points.length >= 3;
-  const error = isFinished ? validateRoom(points) : null;
+  const error = isFinished ? state.rectangleError || validateRoom(points) : null;
   let layout = null;
   if (isFinished && !error) {
     try {
@@ -113,7 +109,17 @@ for (const button of document.querySelectorAll('[data-template]')) {
   button.addEventListener('click', () => {
     state.template = button.dataset.template;
     state.drawing = state.template === 'custom';
-    state.points = state.drawing ? [] : templates[state.template].map(p => ({ ...p }));
+    state.rectangleError = null;
+    if (state.template === 'rectangle') {
+      try {
+        state.points = rectangleFromMeters($('#roomLengthInput').value, $('#roomWidthInput').value);
+      } catch (error) {
+        state.rectangleError = error.message;
+        state.points = rectangleFromMeters(4.4, 3.2);
+      }
+    } else {
+      state.points = state.drawing ? [] : templates[state.template].map(p => ({ ...p }));
+    }
     choose('template', state.template);
     render();
     if (matchMedia('(max-width: 700px)').matches) $('#preview').scrollIntoView({ behavior: 'smooth' });
@@ -125,6 +131,16 @@ for (const key of ['pattern', 'direction']) {
   }
 }
 for (const input of [$('#lengthInput'), $('#widthInput')]) input.addEventListener('input', render);
+for (const input of [$('#roomLengthInput'), $('#roomWidthInput')]) {
+  input.addEventListener('input', () => {
+    if (state.template !== 'rectangle') return;
+    try {
+      state.points = rectangleFromMeters($('#roomLengthInput').value, $('#roomWidthInput').value);
+      state.rectangleError = null;
+    } catch (error) { state.rectangleError = error.message; }
+    render();
+  });
+}
 $('#zoomOutBtn').addEventListener('click', () => setZoom(zoomIndex - 1));
 $('#zoomInBtn').addEventListener('click', () => setZoom(zoomIndex + 1));
 $('#mobileExportBtn').addEventListener('click', () => $('#exportBtn').click());
@@ -146,7 +162,14 @@ svg.addEventListener('pointermove', event => {
   if (state.dragging < 0) return;
   const position = pointFromEvent(event);
   if (position.x === state.points[state.dragging].x && position.y === state.points[state.dragging].y) return;
-  state.points[state.dragging] = position;
+  if (state.template === 'rectangle') {
+    state.points = resizeRectangleCorner(state.points, state.dragging, position);
+    $('#roomLengthInput').value = ((state.points[1].x - state.points[0].x) / 1000).toFixed(2);
+    $('#roomWidthInput').value = ((state.points[3].y - state.points[0].y) / 1000).toFixed(2);
+    state.rectangleError = null;
+  } else {
+    state.points[state.dragging] = position;
+  }
   render();
 });
 function stopDragging() { state.dragging = -1; }
